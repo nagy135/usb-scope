@@ -1,15 +1,21 @@
 # Scope
 
-Scope is an offline Android viewer for the Generic HD camera with USB ID `349c:0411`. The app uses the USB host connection directly. It does not open a built-in camera or request network access.
+Scope is an offline Android viewer for the Generic HD camera with USB ID `349c:0411`. Scope prefers the direct USB host connection. If that USB ID is absent, it also looks for a Camera2 external camera offering 640 × 480 YUV video. It does not open a built-in camera or request network access.
 
 ## Try it
 
 1. Install a signed build on an Android 10 or newer phone with USB host support. If switching from a debug build to a release signed with a different key, uninstall the debug build first.
-2. Open Scope and plug in the probe. Use a data-capable USB OTG adapter if the plug does not fit. Enable OTG in the phone settings if your model has a switch.
-3. Accept the Android camera and USB prompts. If you dismissed the USB prompt, tap **Check connection**.
+2. Unlock the phone, connect the probe and open Scope. Use a data-capable USB OTG adapter if the plug does not fit. Enable OTG in the phone settings if your model has a switch.
+3. Accept the Android camera and USB prompts. If the five-second scan ends without finding a camera, tap **Scan again** after reconnecting.
 4. Rotate and mirror the image as needed. **Freeze** holds the current frame. **Save photo** writes the displayed orientation to a PNG in `Pictures/Scope`. Tap **Resume** to return to live video.
 
-If the phone never detects the probe, check OTG, the adapter and power. For a busy camera, close other camera apps and reconnect. If the error persists, record the exact message, phone model and Android version. The phone must support high-speed USB isochronous transfers. A lower frame rate cannot change the bandwidth reserved by this probe's single active alternate setting.
+### Connection report
+
+- **No USB devices detected** means Android returned an empty USB list to Scope. A lit probe confirms power only. Try a wired mouse on the same adapter or connect the probe through a known working USB data adapter.
+- **Probe not found** shows the vendor and product IDs Android did return. Check for the expected `349c:0411`.
+- **USB host unavailable** means the device does not advertise USB host support and Scope found no compatible external camera through Camera2.
+
+For a busy camera, close other camera apps and reconnect. If the error persists, record the exact message, phone model and Android version. The phone must support high-speed USB isochronous transfers. A lower frame rate cannot change the bandwidth reserved by this probe's single active alternate setting.
 
 ## Camera profile
 
@@ -24,6 +30,8 @@ Use JDK 17, Android SDK 36, NDK 27.1.12297006 and CMake 3.22.1. Set ANDROID_HOME
 ```sh
 ./gradlew assembleDebug lintDebug
 clang -std=c11 -O2 -Wall -Wextra -Werror tests/frames.c -o /tmp/scope-frames && /tmp/scope-frames
+javac -d build/test-classes app/src/main/java/sk/viktor/scope/Yuv420.java tests/Yuv420Test.java
+java -cp build/test-classes sk.viktor.scope.Yuv420Test
 ```
 
 The debug APK is built at `app/build/outputs/apk/debug/app-debug.apk`. It includes arm64-v8a, armeabi-v7a and x86_64.
