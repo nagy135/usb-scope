@@ -1,0 +1,52 @@
+# Scope
+
+Scope is an offline Android viewer for the Generic HD camera with USB ID `349c:0411`. The app uses the USB host connection directly. It does not open a built-in camera or request network access.
+
+## Try it
+
+1. Install a signed build on an Android 10 or newer phone with USB host support. If switching from a debug build to a release signed with a different key, uninstall the debug build first.
+2. Open Scope and plug in the probe. Use a data-capable USB OTG adapter if the plug does not fit. Enable OTG in the phone settings if your model has a switch.
+3. Accept the Android camera and USB prompts. If you dismissed the USB prompt, tap **Check connection**.
+4. Rotate and mirror the image as needed. **Freeze** holds the current frame. **Save photo** writes the displayed orientation to a PNG in `Pictures/Scope`. Tap **Resume** to return to live video.
+
+If the phone never detects the probe, check OTG, the adapter and power. For a busy camera, close other camera apps and reconnect. If the error persists, record the exact message, phone model and Android version. The phone must support high-speed USB isochronous transfers. A lower frame rate cannot change the bandwidth reserved by this probe's single active alternate setting.
+
+## Camera profile
+
+The Mac reported USB 2.0 at 480 Mb/s. The configuration descriptor requests up to 256 mA. The camera advertises UVC 1.0, YUY2 only, at 640×480, 320×240, 640×360, 480×360, 352×288 and 176×144. Each frame descriptor lists 30 and 5 fps. See [the configuration bytes](tests/usb-descriptors.hex).
+
+Scope selects format 1, frame 1, interval 333333 in 100 ns units (approximately 30 fps). It claims interfaces 0 and 1, negotiates a 26-byte probe and commit, and selects alternate setting 1. Endpoint 0x81 has wMaxPacketSize 0x1400, allowing 3072 bytes per microframe. The native reader assembles complete 614400-byte frames and converts YUY2 to ARGB. It releases the device when the app stops.
+
+## Build and test
+
+Use JDK 17, Android SDK 36, NDK 27.1.12297006 and CMake 3.22.1. Set ANDROID_HOME or configure sdk.dir in local.properties.
+
+```sh
+./gradlew assembleDebug lintDebug
+clang -std=c11 -O2 -Wall -Wextra -Werror tests/frames.c -o /tmp/scope-frames && /tmp/scope-frames
+```
+
+The debug APK is built at `app/build/outputs/apk/debug/app-debug.apk`. It includes arm64-v8a, armeabi-v7a and x86_64.
+
+### Signed releases
+
+Run `./release.sh` with `ANDROID_HOME` set and Android Build Tools 36.0.0 installed. It builds, signs and verifies `Scope.apk` in the project root. The script looks for a PKCS12 keystore named `release.p12` with alias `scope` and a single-line password file named `password` under `~/.android/usb-scope`. Set `SCOPE_SIGNING_DIR` to use a different private directory.
+
+For a new independent build, generate your own key once. Keep both files private and backed up. Updates must use the original signing key.
+
+```sh
+(
+  set -e
+  umask 077
+  keys="${SCOPE_SIGNING_DIR:-$HOME/.android/usb-scope}"
+  mkdir "$keys"
+  openssl rand -hex 32 > "$keys/password"
+  keytool -genkeypair -storetype PKCS12 -keystore "$keys/release.p12" \
+    -storepass:file "$keys/password" -alias scope -keyalg RSA -keysize 3072 \
+    -validity 10000 -dname "CN=Scope"
+)
+```
+
+## Verification
+
+The physical camera enumerated in the Android 16 emulator but USB passthrough failed to set configuration 1 before the app could claim the interfaces. A simulated USB device with the same descriptors delivered YUY2 test bars over the emulator's USB stack. The emulator test covered negotiation, native transfers, preview, orientation, freeze, PNG capture, detach and restart. Live video from the physical probe on a phone still needs verification.

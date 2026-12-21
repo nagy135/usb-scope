@@ -1,0 +1,13 @@
+.work/
+.gradle/
+build/
+.cxx/
+local.properties
+.idea/
+*.apk
+*.apk.idsig
+*.jks
+*.keystore
+*.p12
+Scope-source.zip
+.DS_Store

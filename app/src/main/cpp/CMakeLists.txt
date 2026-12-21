@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22)
+project(scope LANGUAGES C)
+add_library(scope SHARED stream.c)
+target_compile_options(scope PRIVATE -O3 -Wall -Wextra -Werror)
+target_link_options(scope PRIVATE "-Wl,-z,max-page-size=16384")
