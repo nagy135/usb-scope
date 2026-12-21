@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Scope Live</string>
+	<key>CFBundleExecutable</key>
+	<string>ScopeLive</string>
+	<key>CFBundleIconFile</key>
+	<string>ScopeLive.icns</string>
+	<key>CFBundleIdentifier</key>
+	<string>sk.viktor.scope.live</string>
+	<key>CFBundleName</key>
+	<string>Scope Live</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>2</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Show live video from the USB inspection camera (349c:0411). No built-in camera or microphone is used.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+</dict>
+</plist>
